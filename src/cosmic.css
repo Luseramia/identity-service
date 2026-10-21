@@ -1,0 +1,67 @@
+/* A candy-coloured sky. All scenery passes clicks through to the application. */
+.cosmic-world { display: contents; pointer-events: none; }
+.crystal-curtains { position: fixed; inset: 0; z-index: 3; overflow: hidden; pointer-events: none; }
+.crystal-garland { position: absolute; top: -8px; width: 116px; height: 270px; }.garland-left { left: 11px; }.garland-right { right: 11px; transform: scaleX(-1); }
+.crystal-garland > span { position: absolute; top: 0; width: 1px; transform-origin: top; background: linear-gradient(#e0b2d4, #fff 20%, #e9bbd9 45%, #fff 70%, #ddb0d4); animation: crystal-sway 6.7s ease-in-out infinite alternate; }
+.crystal-garland > span::before { content: ''; position: absolute; left: -3px; top: 30%; width: 6px; height: 6px; border: 1px solid #fff; border-radius: 50%; background: #efd3ee; box-shadow: 0 26px 0 -1px #fff, 0 52px 0 -1px #e8bedf; }
+.crystal-garland > span > img { position: absolute; left: 50%; bottom: 0; width: var(--crystal-size); max-width: none; translate: -50% 65%; filter: drop-shadow(0 0 6px #fff) drop-shadow(0 4px 8px #e5add448); }
+.crystal-garland > span > i { position: absolute; left: -7px; bottom: 4px; width: 14px; height: 14px; z-index: 1; background: #fff; clip-path: polygon(50% 0, 59% 41%, 100% 50%, 59% 59%, 50% 100%, 41% 59%, 0 50%, 41% 41%); animation: frame-gem 2.7s ease-in-out infinite; }
+.sparkle-veil { position: fixed; inset: 0; z-index: 3; pointer-events: none; overflow: hidden; }
+.prism-glint { position: absolute; display: grid; place-items: center; color: #e5a9d6; animation: prism-sparkle 4s ease-in-out infinite; }
+.prism-glint::before, .prism-glint::after { content: ''; position: absolute; background: linear-gradient(90deg, transparent, #e1b4e5 23%, #fff 46%, #fff 54%, #f4b8d8 77%, transparent); }
+.prism-glint::before { width: 100%; height: 2px; }.prism-glint::after { width: 100%; height: 2px; rotate: 90deg; }
+.prism-glint > i { width: 22%; aspect-ratio: 1; rotate: 45deg; background: radial-gradient(#fff 15%, #ffedf9 55%, #e4b6df); box-shadow: 0 0 8px #fff, 0 0 18px #e8b4df80; }
+.prism-glint:nth-child(3n) { color: #bca8de; rotate: 20deg; }.prism-glint:nth-child(4n) { rotate: 45deg; }
+.surface-shimmer { position: absolute; inset: 0; z-index: 7; border-radius: inherit; overflow: hidden; pointer-events: none; }
+.surface-shimmer::after { content: ''; position: absolute; top: -10%; bottom: -10%; left: 0; width: 28%; background: linear-gradient(105deg, transparent, #fff0 20%, #fff7 48%, #fbd9f333 60%, transparent 80%); transform: translateX(-180%) skewX(-14deg); animation: crystal-sheen 7.8s ease-in-out infinite; }
+.workspace > .surface-shimmer::after { animation-delay: -3.4s; animation-duration: 10s; opacity: .5; }
+.aurora-canopy { position: fixed; inset: -100px -15vw auto; height: 640px; z-index: 0; pointer-events: none; overflow: hidden; opacity: .68; transition: opacity 2s; }
+.aurora-canopy > span { position: absolute; left: -5%; top: 25%; width: 78%; height: 230px; border-radius: 45% 65% 40% 70%; background: linear-gradient(165deg, transparent 10%, #f8b6dc40 35%, #fff8 46%, #e6bcf950 51%, transparent 74%); transform-origin: 70% 50%; animation: aurora-sail 23s ease-in-out infinite alternate; }
+.aurora-canopy > span:nth-child(2) { left: 30%; top: 3%; rotate: -24deg; background: linear-gradient(155deg, transparent 20%, #c3e9e745 38%, #fff9 47%, #d6c4fa45 54%, transparent 73%); animation-duration: 29s; animation-delay: -11s; }
+.aurora-canopy > span:nth-child(3) { left: 7%; top: 38%; height: 170px; rotate: 18deg; background: linear-gradient(165deg, transparent 12%, #ffd7b354 37%, #fff7 46%, #ffc5df55 53%, transparent 75%); animation-duration: 19s; animation-delay: -8s; }
+.aurora-canopy > span:nth-child(4) { left: 40%; top: 37%; height: 260px; rotate: -17deg; animation-duration: 31s; animation-delay: -18s; }
+.aurora-canopy > span:nth-child(5) { left: -16%; top: -3%; height: 200px; rotate: 21deg; animation-duration: 26s; animation-delay: -15s; }
+.dream-bubbles { position: fixed; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
+.dream-bubble { position: absolute; top: 100%; display: grid; place-items: center; border: 1px solid #fff9; border-radius: 50%; background: radial-gradient(circle at 27% 24%, #fff9, transparent 25%), radial-gradient(circle at 78% 78%, #b7dce755, transparent 50%), linear-gradient(135deg, #ffe4f240, #ebd5ff44 45%, #ffdbbd33); box-shadow: inset 2px 2px 6px #fff9, inset -3px -3px 9px #e5b1da3b, 0 0 14px #fff6; animation: bubble-ascent 25s linear infinite; }
+.dream-bubble > i { position: absolute; inset: 8%; border-radius: 50%; border-top: 2px solid #fffd; border-left: 1px solid #fff8; rotate: -27deg; }
+.dream-bubble > b { color: #dc9ac3aa; font: 400 19px var(--display); text-shadow: 0 0 6px #fff; animation: bubble-heart 4s ease-in-out infinite; }
+.enchanted-frame { position: fixed; inset: 12px; z-index: 6; border: 1px solid #fff7; border-radius: 27px; box-shadow: inset 0 0 18px #f8cde92b, 0 0 0 3px #fff3; pointer-events: none; }
+.frame-corner { position: absolute; width: 112px; height: 112px; opacity: .8; }
+.frame-corner.north-west { left: -4px; top: -4px; }.frame-corner.north-east { right: -4px; top: -4px; rotate: 90deg; }.frame-corner.south-west { left: -4px; bottom: -4px; rotate: -90deg; }.frame-corner.south-east { right: -4px; bottom: -4px; rotate: 180deg; }
+.frame-diamond { position: absolute; width: 9px; height: 9px; margin: -4px; background: #fff; clip-path: polygon(50% 0, 60% 39%, 100% 50%, 60% 61%, 50% 100%, 40% 61%, 0 50%, 40% 39%); animation: frame-gem 4.7s ease-in-out infinite; }
+.frame-diamond:nth-of-type(3n) { background: #edb7d8; width: 7px; height: 7px; animation-duration: 3.3s; }
+
+.bear-magic-circle { position: absolute; left: 50%; top: 40%; width: 310px; aspect-ratio: 1; margin: -155px; border: 1px solid #e4b5d97a; border-radius: 50%; box-shadow: 0 0 14px #fff9, inset 0 0 22px #f1c6ed44; animation: spell-orbit 48s linear infinite; }
+.bear-magic-circle > i { position: absolute; inset: 9px; border: 1px dashed #dfb4e19e; border-radius: 50%; }
+.bear-magic-circle > i:nth-child(2) { inset: 27px; border-style: solid; border-color: #fff9; }.bear-magic-circle > i:nth-child(3) { inset: 49px; border-color: #dfb4e16b; border-width: 1px; border-style: dotted; }
+.bear-magic-circle > span { position: absolute; left: calc(50% - 8px); top: -10px; width: 16px; height: 20px; transform-origin: 8px 165px; color: #c899d0; font: 16px/20px var(--display); text-align: center; text-shadow: 0 0 8px #fff; }
+.cosmic-switch { position: relative; display: flex; align-items: center; gap: 9px; width: fit-content; max-width: 100%; overflow: hidden; margin-top: 16px; padding: 10px 13px 10px 11px; border: 1px solid #fff; border-radius: 16px; background: linear-gradient(115deg, #ffe2f3e8, #f0e0ffe8 48%, #fff0dae8); box-shadow: 0 4px 18px #d3a8ce2b, inset 0 0 0 1px #e9bede88, 0 0 20px #fff7; color: #9d6497; font: 600 12px var(--display); cursor: url('./assets/heart-cursor.svg') 15 10, pointer; transition: transform .2s, box-shadow .2s; }
+.cosmic-switch:hover { transform: translateY(-2px); box-shadow: 0 7px 22px #d3a8ce55, 0 0 22px #fff; }.cosmic-switch:active { transform: scale(.97); }.cosmic-switch:focus-visible { outline: 2px solid #b586c5; outline-offset: 4px; }
+.cosmic-switch > span { display: grid; place-items: center; width: 27px; height: 27px; border: 1px solid #fffb; border-radius: 50%; color: #c18cbd; font-size: 21px; background: #fff7; animation: spell-orbit 12s linear infinite; }
+.cosmic-switch > b { padding: 3px 6px; border: 1px solid #fff; border-radius: 6px; background: #fff8; color: #b78cc8; font: 700 8px/1.4 'Anuphan', sans-serif; letter-spacing: 1px; }
+.cosmic-timer { position: absolute; left: 3px; right: 3px; bottom: 2px; height: 2px; border-radius: 9px; background: linear-gradient(90deg, #db9cc7, #bea5e6, #edc692); transform: scaleX(0); transform-origin: left; }.cosmic-timer.running { animation: cosmic-countdown 16s linear both; }
+.universe-active .aurora-canopy { opacity: 1; }.universe-active .enchanted-frame { box-shadow: inset 0 0 25px #edbde54d, 0 0 0 3px #fff3, 0 0 20px #edbde53b; }
+.universe-active .bear-magic-circle { box-shadow: 0 0 25px #fff, inset 0 0 30px #e3b2e466; border-color: #d8a2d5; }
+.universe-active .cosmic-switch { box-shadow: 0 4px 20px #d3a8ce55, 0 0 27px #fff; }
+.universe-active .prism-glint > i { box-shadow: 0 0 12px #fff, 0 0 24px #e8a5d8b3; }
+.universe-active .jewel-rim::before { height: 4px; box-shadow: 0 0 12px #fff, 0 0 24px #eeb0db; }
+.universe-invocation { position: fixed; inset: 0; z-index: 3; pointer-events: none; overflow: hidden; }
+.universe-ring { position: absolute; left: 65%; top: 28%; width: min(600px, 95vw); aspect-ratio: 1; border: 2px solid #fff9; border-radius: 50%; box-shadow: 0 0 22px #ecc4ec88, inset 0 0 22px #fff9; animation: universe-bloom 4.8s ease-out both; }
+.universe-ring.ring-b { border: 1px dashed #d5b0e3b3; animation-delay: .5s; }.universe-ring.ring-c { border-color: #edb4d8a6; animation-delay: 1s; }
+.universe-whisper { position: absolute; left: 50%; top: 18px; translate: -50% 0; width: max-content; max-width: 90%; padding: 5px 16px; border-radius: 99px; background: #fff9; color: #b488ac; font: italic 11px/1.5 var(--display); letter-spacing: 1.5px; animation: universe-whisper 6s ease both; }.universe-whisper > i { font-size: 14px; font-style: normal; }
+.effects-paused .universe-invocation { display: none; }.effects-paused .dream-bubbles { visibility: hidden; }.effects-paused .aurora-canopy { opacity: .35; }
+
+@keyframes crystal-sway { from { transform: rotate(-4deg); } to { transform: rotate(5deg); } }
+@keyframes prism-sparkle { 0%, 100% { opacity: .12; transform: scale(.35) rotate(-8deg); } 45% { opacity: 1; transform: scale(1.12) rotate(0deg); } 65% { opacity: .65; transform: scale(.8) rotate(8deg); } }
+@keyframes crystal-sheen { 0%, 12% { transform: translateX(-180%) skewX(-14deg); opacity: 0; } 20% { opacity: .8; } 53% { opacity: .5; } 65%, 100% { transform: translateX(470%) skewX(-14deg); opacity: 0; } }
+@keyframes aurora-sail { from { transform: translate3d(-3%, -18px, 0) rotate(-10deg) scaleY(.8); opacity: .5; } to { transform: translate3d(9%, 40px, 0) rotate(8deg) scaleY(1.3); opacity: 1; } }
+@keyframes bubble-ascent { 0% { transform: translate3d(0, 8vh, 0) rotate(-12deg); opacity: 0; } 10% { opacity: .7; } 50% { transform: translate3d(var(--bubble-drift), -56vh, 0) rotate(12deg); } 88% { opacity: .6; } 100% { transform: translate3d(0, -120vh, 0) rotate(-12deg); opacity: 0; } }
+@keyframes bubble-heart { 0%, 100% { opacity: .35; scale: .8; } 50% { opacity: .8; scale: 1.08; } }
+@keyframes frame-gem { 0%, 100% { opacity: .15; scale: .45; rotate: 0deg; } 50% { opacity: 1; scale: 1.4; rotate: 90deg; } }
+@keyframes spell-orbit { to { transform: rotate(360deg); } }
+@keyframes cosmic-countdown { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+@keyframes universe-bloom { 0% { transform: translate(-50%, -50%) scale(.1) rotate(0); opacity: 0; } 20% { opacity: .85; } 100% { transform: translate(-50%, -50%) scale(2.4) rotate(60deg); opacity: 0; } }
+@keyframes universe-whisper { 0%, 100% { opacity: 0; transform: translateY(-12px); } 15%, 65% { opacity: 1; transform: translateY(0); } }
+@media (max-width: 760px) { .enchanted-frame { inset: 6px; border-radius: 21px; }.frame-corner { width: 62px; height: 62px; }.frame-diamond { width: 6px; height: 6px; }.dream-bubble:nth-child(n+10) { display: none; }.aurora-canopy { height: 550px; }.aurora-canopy > span { width: 110%; }.universe-whisper { font-size: 8px; letter-spacing: .6px; top: 4px; }.universe-ring { left: 50%; top: 42%; } }
+@media (max-width: 520px) { .frame-corner { width: 44px; height: 44px; opacity: .65; }.enchanted-frame { inset: 4px; }.cosmic-switch { margin-top: 13px; font-size: 11px; padding: 7px 10px; gap: 8px; }.cosmic-switch > span { width: 24px; height: 24px; font-size: 19px; }.bear-magic-circle { top: 43%; }.dream-bubble { opacity: .55; } }
+@media (max-width: 760px) { .crystal-garland { scale: .7; transform-origin: top; }.garland-left { left: -30px; }.garland-right { right: -30px; }.prism-glint:nth-child(n+19) { display: none; } }

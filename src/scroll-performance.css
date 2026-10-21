@@ -1,0 +1,4 @@
+/* Share dust and bears without changing their particle counts or animations.
+   Keep the scene above the floor and below the foreground cursor hearts.
+   Visiting ?scrollLayers=off restores the separate original canvas layers. */
+.scene-magic { z-index: 2; }

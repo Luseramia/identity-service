@@ -1,0 +1,81 @@
+/* Fairy dust is layered behind the forms; interactive sparkles remain above. */
+.fairy-dust { position: fixed; inset: 0; z-index: 1; width: 100%; height: 100%; pointer-events: none; }
+.effects-paused .fairy-dust { visibility: hidden; }
+
+/* Small lights follow the outline instead of rotating an oversized blurred layer. */
+.topbar { position: relative; }
+.jewel-rim { position: absolute; inset: -1px; z-index: 10; border: 1px solid #efd0e780; border-radius: inherit; pointer-events: none; box-shadow: 0 0 13px #f5c4e52b, inset 0 0 9px #ffffff8c; }
+.jewel-rim::before, .jewel-rim::after { content: ''; position: absolute; left: 0; top: 0; offset-path: inset(0 round 29px); offset-rotate: auto; offset-anchor: center; animation: jewel-travel 9s linear infinite; pointer-events: none; }
+.jewel-rim::before { width: 94px; height: 3px; border-radius: 99px; background: linear-gradient(90deg, transparent, #f4bce4 20%, #fff 56%, #e6d0ff 78%, transparent); box-shadow: 0 0 8px #fff, 0 0 19px #f1abd8; }
+.jewel-rim::after { width: 15px; height: 15px; clip-path: polygon(50% 0, 59% 40%, 100% 50%, 59% 60%, 50% 100%, 41% 60%, 0 50%, 41% 40%); background: #fff9fe; filter: drop-shadow(0 0 5px #dda1d7); animation-duration: 13s; animation-delay: -6s; animation-direction: reverse; }
+.topbar .jewel-rim::before { animation-duration: 7s; }
+.workspace > .jewel-rim { box-shadow: 0 0 18px #f0bce735, 0 0 40px #e2cff21c, inset 0 0 9px #fff9; }
+.workspace > .jewel-rim::before { width: 125px; animation-duration: 12s; }
+.workspace > .jewel-rim::after { animation-duration: 17s; }
+.admin-card { position: relative; box-shadow: 0 5px 18px #ceabc01c, inset 0 0 0 1px #ffffffbd; }
+.admin-card::after { content: ''; position: absolute; top: 12px; right: 14px; width: 18px; height: 18px; background: #d2acd9; clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%); pointer-events: none; animation: jewel-corner 4.8s ease-in-out infinite; }
+.button.primary::before { content: ''; position: absolute; top: 4px; right: 14px; width: 14px; height: 14px; background: #fff; clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%); pointer-events: none; animation: jewel-corner 3.4s ease-in-out infinite; }
+.button.primary:disabled::before { display: none; }
+.tabs button.active { box-shadow: inset 0 1px 0 #fff, 0 4px 12px #dfb3cd33, 0 0 18px #edc1e344; }
+.tabs button.active::after { content: ''; width: 9px; height: 9px; background: #fff; clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%); }
+.form-stack > label { position: relative; }
+.form-stack > label:focus-within::after { content: ''; position: absolute; right: 10px; top: -3px; width: 14px; height: 14px; pointer-events: none; background: #d0a5e5; clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%); animation: focus-sparkle 1.2s ease-in-out infinite alternate; }
+.form-stack input:focus, .form-stack select:focus { box-shadow: 0 0 0 4px #edcbe73b, 0 0 20px #efcced57, inset 0 1px 3px #edcbe71a; }
+
+/* Inline teddy parts retain independent origins in their original SVG viewBox. */
+.living-bear { width: 100%; height: 100%; pointer-events: none; }
+.living-bear > svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.living-bear .bear-eye { transform-box: view-box; animation: teddy-blink 7.3s ease-in-out infinite; }
+.living-bear .bear-eye-left { transform-origin: 87px 99px; }
+.living-bear .bear-eye-right { transform-origin: 153px 99px; }
+.living-bear .bear-ear-left { transform-origin: 63px 69px; animation: teddy-ear-left 8s ease-in-out infinite; }
+.living-bear .bear-ear-right { transform-origin: 177px 69px; animation: teddy-ear-right 8s ease-in-out infinite; animation-delay: -.25s; }
+.living-bear .bear-bow { transform-origin: 120px 180px; animation: teddy-bow 6.5s ease-in-out infinite; }
+.living-bear .bear-bow-glint { transform-origin: 141px 177px; animation: bow-diamond 3.6s ease-in-out infinite; }
+.living-bear .bear-arm-left { transform-origin: 73px 161px; }
+.living-bear .bear-arm-right { transform-origin: 167px 161px; }
+.mascot-stardust { position: absolute; inset: 23px 18px 31px; z-index: 5; pointer-events: none; }
+.mascot-stardust > span { position: absolute; left: 50%; top: 50%; width: 12px; height: 12px; margin: -6px; color: #fff; font-size: 15px; line-height: 12px; text-shadow: 0 0 5px #dba4dd, 0 0 12px #fff, 0 0 20px #e4b1e9; animation: mascot-star-orbit 9s linear infinite; }
+.mascot-stardust > span:nth-child(3n) { color: #e7c2eb; font-size: 10px; animation-duration: 13s; }
+.mascot-stardust > span:nth-child(2n) { animation-direction: reverse; }
+
+/* A temporary, click-through welcome hug appears only after a real success. */
+.hug-celebration { position: fixed; inset: 0; z-index: 35; display: grid; place-items: center; pointer-events: none; isolation: isolate; }
+.hug-aura { position: absolute; left: 50%; top: 50%; width: min(940px, 125vw); height: min(940px, 125vw); border-radius: 50%; background: radial-gradient(circle, #fff7fbd9 0%, #ffe6f5b5 27%, #eed9fb6b 48%, #fce5f122 62%, transparent 73%); animation: hug-aura-bloom 5.6s ease-out both; }
+.hug-portal { position: absolute; left: 50%; top: 50%; width: min(680px, 86vw); aspect-ratio: 1; border: 1.5px solid #fff4fc; border-radius: 50%; box-shadow: 0 0 15px #f4b8dd9e, inset 0 0 18px #f5cae68c, 0 0 60px #dab9f24d; animation: hug-portal-open 5.6s cubic-bezier(.16,.65,.25,1) both; }
+.hug-portal::before, .hug-portal::after { content: '✦'; position: absolute; color: #fff; text-shadow: 0 0 10px #e6a1db, 0 0 25px #fff; font-size: 28px; }
+.hug-portal::before { top: 13%; left: 12%; }.hug-portal::after { bottom: 12%; right: 13%; }
+.portal-second { width: min(590px, 76vw); border-style: dashed; border-color: #deb2e8bd; animation-delay: .12s; }
+.portal-third { width: min(790px, 96vw); border-color: #fbd6e8a3; animation-delay: .24s; }
+.hug-visitor { position: relative; display: flex; flex-direction: column; align-items: center; width: min(430px, 72vw); animation: big-bear-hug 5.6s cubic-bezier(.2,.8,.25,1) both; will-change: transform, opacity; }
+.celebration-bear { width: 100%; aspect-ratio: 240 / 280; filter: drop-shadow(0 18px 26px #bd7ba04d); }
+.celebration-bear .bear-arm-left { animation: teddy-hug-left 5.6s ease-in-out both; }
+.celebration-bear .bear-arm-right { animation: teddy-hug-right 5.6s ease-in-out both; }
+.celebration-bear .bear-eye { animation-duration: 3s; }
+.hug-bubble { position: relative; z-index: 1; display: grid; justify-items: center; gap: 5px; margin-bottom: 8px; padding: 17px 27px; border: 1.5px solid #fff; border-radius: 25px; background: linear-gradient(120deg, #fffafbed, #ffedf9ed, #f5edffed); box-shadow: 0 12px 38px #c49aba42, 0 0 35px #fff9; white-space: nowrap; }
+.hug-bubble::after { content: ''; position: absolute; bottom: -8px; left: calc(50% - 8px); width: 16px; height: 16px; rotate: 45deg; border-radius: 3px; background: #fff0fa; }
+.hug-bubble > span { color: #c08bab; font-size: 9px; letter-spacing: 2px; }
+.hug-bubble > strong { color: #ae6e99; font: 600 24px/1.5 var(--display); }
+.hug-signature { margin-top: -8px; color: #ad7b9d; padding: 6px 13px; border-radius: 99px; background: #fff8fbe8; border: 1px solid #fff; font: italic 12px var(--display); box-shadow: 0 4px 15px #d4a9c42b; }
+.hug-hearts { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.hug-hearts > span { position: absolute; color: #d991b8; text-shadow: 0 0 10px #fff, 0 0 22px #f7bcdf; animation: hug-heart-flight 5.4s ease-in-out both; }
+.hug-hearts > span:nth-child(3n) { color: #c5a2e2; }
+
+@keyframes jewel-travel { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+@keyframes jewel-corner { 0%, 100% { opacity: .2; scale: .6; rotate: -20deg; } 45% { opacity: 1; scale: 1.15; rotate: 10deg; } 65% { opacity: .8; scale: .9; rotate: 30deg; } }
+@keyframes focus-sparkle { from { opacity: .45; scale: .8; rotate: 0deg; } to { opacity: 1; scale: 1.1; rotate: 35deg; } }
+@keyframes teddy-blink { 0%, 31%, 35%, 71%, 75%, 100% { transform: scaleY(1); } 32.5%, 73% { transform: scaleY(.06); } }
+@keyframes teddy-ear-left { 0%, 47%, 68%, 100% { transform: rotate(0deg); } 52% { transform: rotate(-13deg); } 57% { transform: rotate(6deg); } 62% { transform: rotate(-7deg); } }
+@keyframes teddy-ear-right { 0%, 47%, 68%, 100% { transform: rotate(0deg); } 52% { transform: rotate(13deg); } 57% { transform: rotate(-6deg); } 62% { transform: rotate(7deg); } }
+@keyframes teddy-bow { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(3deg); } }
+@keyframes bow-diamond { 0%, 25%, 70%, 100% { opacity: .1; transform: scale(.55) rotate(0deg); } 46% { opacity: 1; transform: scale(1.3) rotate(35deg); } 58% { opacity: .7; transform: scale(.9) rotate(65deg); } }
+@keyframes mascot-star-orbit { 0% { transform: rotate(0deg) translateX(136px) scale(.6); opacity: .3; } 50% { opacity: 1; scale: 1.2; } 100% { transform: rotate(360deg) translateX(136px) scale(.6); opacity: .3; } }
+@keyframes hug-aura-bloom { 0% { transform: translate(-50%, -50%) scale(.2); opacity: 0; } 15%, 75% { opacity: 1; } 40% { transform: translate(-50%, -50%) scale(1); } 100% { transform: translate(-50%, -50%) scale(1.2); opacity: 0; } }
+@keyframes hug-portal-open { 0% { transform: translate(-50%, -50%) scale(.1) rotate(-25deg); opacity: 0; } 18% { opacity: 1; } 65% { opacity: .7; } 100% { transform: translate(-50%, -50%) scale(1.25) rotate(65deg); opacity: 0; } }
+@keyframes big-bear-hug { 0% { opacity: 0; transform: translateY(140px) scale(.2) rotate(-12deg); } 13% { opacity: 1; transform: translateY(0) scale(1.04) rotate(3deg); } 25%, 70% { opacity: 1; transform: translateY(0) scale(1) rotate(-2deg); } 80% { opacity: 1; transform: translateY(-8px) scale(.98) rotate(2deg); } 100% { opacity: 0; transform: translateY(-70px) scale(.7); } }
+@keyframes teddy-hug-left { 0%, 12% { transform: rotate(0deg); } 25%, 72% { transform: rotate(-34deg); } 100% { transform: rotate(0deg); } }
+@keyframes teddy-hug-right { 0%, 12% { transform: rotate(0deg); } 25%, 72% { transform: rotate(34deg); } 100% { transform: rotate(0deg); } }
+@keyframes hug-heart-flight { 0% { opacity: 0; transform: translateY(45px) scale(.2) rotate(-15deg); } 20%, 60% { opacity: .9; } 100% { opacity: 0; transform: translateY(-160px) scale(1.1) rotate(30deg); } }
+
+@media (max-width: 760px) { .jewel-rim::before { width: 64px; }.workspace > .jewel-rim::before { width: 85px; }.mascot-stardust { inset-inline: 0; } }
+@media (max-width: 520px) { .jewel-rim::before, .jewel-rim::after { offset-path: inset(0 round 24px); }.hug-visitor { width: min(270px, 70vw); }.hug-bubble { padding: 13px 17px; border-radius: 20px; }.hug-bubble > strong { font-size: 19px; }.hug-bubble > span { font-size: 7px; letter-spacing: 1.3px; }.hug-signature { font-size: 10px; }.hug-hearts > span { font-size: 25px !important; } }

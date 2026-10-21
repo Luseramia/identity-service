@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" fill="none">
+  <defs><linearGradient id="heart" x1="6" y1="4" x2="25" y2="29" gradientUnits="userSpaceOnUse"><stop stop-color="#fff1f9"/><stop offset=".45" stop-color="#f6accf"/><stop offset="1" stop-color="#cf9ad3"/></linearGradient></defs>
+  <path d="M15 27C12 24 2 17 2 10.5 2 3 11 1 15 7.5 19 1 28 3 28 10.5 28 17 18 24 15 27Z" fill="url(#heart)" stroke="#b86b9d" stroke-width="1.2"/>
+  <path d="M5.5 10c0-3.5 3.5-4.8 5.5-2.5" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="m25 23 1 3 3 1-3 1-1 3-1-3-3-1 3-1 1-3Z" fill="#fff9fc" stroke="#d6a0c9" stroke-width=".7"/>
+</svg>
