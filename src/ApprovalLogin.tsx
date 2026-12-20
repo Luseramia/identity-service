@@ -27,6 +27,8 @@ export default function ApprovalLogin({ credentials, handoff, onKeysChanged, onA
     try { return JSON.parse(sessionStorage.getItem(pendingKey) || "null"); } catch { return null; }
   });
   const client = clients.find((c) => c.id === clientId);
+  const selectedCredentialId = credentialId ?? credentials[0]?.id ?? "";
+  const selectedCredential = credentials.find((c) => c.id === selectedCredentialId);
   const onApprovedRef = useRef(onApproved);
   useEffect(() => { onApprovedRef.current = onApproved; }, [onApproved]);
 
@@ -94,15 +96,33 @@ export default function ApprovalLogin({ credentials, handoff, onKeysChanged, onA
     event.preventDefault();
     setBusy(true);
     try {
-      const credential = credentials.find((c) => c.id === (credentialId ?? credentials[0]?.id)) ?? await createDeviceCredential(name.trim());
+      const credential = selectedCredential ?? await createDeviceCredential(name.trim());
       setCredentialId(credential.id);
-      await saveCredential(credential);
-      await onKeysChanged();
+      if (!selectedCredential) {
+        await saveCredential(credential);
+        await onKeysChanged();
+      }
       const request = await post<{ requestId: string; message: string; pollMessage: string; expiresIn: number }>("/auth/approvals/start", {
-        display_name: name.trim(), credential_id: credential.id, public_key: credential.publicKey,
-        client_id: clientId, scope: scopes.join(" "), resource,
+        display_name: selectedCredential ? selectedCredential.label : name.trim(),
+        credential_id: credential.id,
+        public_key: credential.publicKey,
+        client_id: clientId,
+        scope: scopes.join(" "),
+        resource,
       });
-      await post(`/auth/approvals/${request.requestId}/prove`, { signature: await signMessage(credential, request.message) });
+      const proof = await post<{ status: "pending" | "approved" }>(`/auth/approvals/${request.requestId}/prove`, {
+        signature: await signMessage(credential, request.message),
+      });
+      if (proof.status === "approved") {
+        const redeemed = await post<{ status: string } & Partial<ApprovedTokens>>(`/auth/approvals/${request.requestId}/poll`, {
+          signature: await signMessage(credential, request.pollMessage),
+        });
+        if (redeemed.status === "approved" && redeemed.access_token) {
+          setMessage("เข้าสู่ระบบสำเร็จ");
+          onApprovedRef.current(redeemed as ApprovedTokens);
+          return;
+        }
+      }
       const next = { requestId: request.requestId, credentialId: credential.id, pollMessage: request.pollMessage, expiresAt: Date.now() + request.expiresIn * 1000 };
       sessionStorage.setItem(pendingKey, JSON.stringify(next));
       setPending(next);
@@ -123,15 +143,17 @@ export default function ApprovalLogin({ credentials, handoff, onKeysChanged, onA
       <span>หมดอายุ {new Date(pending.expiresAt).toLocaleTimeString("th-TH")}</span>
       <p>สามารถรีเฟรชหน้านี้ได้ ระบบจะตรวจสอบคำขอเดิมต่ออัตโนมัติ</p>
     </div> : <form className="form-stack wide-form approval-form" onSubmit={(e) => void requestLogin(e)}>
-      <label>ชื่อของคุณ<input required maxLength={160} value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" placeholder="น้องหมีเรียกคุณว่าอะไรดี?" /></label>
-      <label>อุปกรณ์<select value={credentialId ?? credentials[0]?.id ?? ""} onChange={(e) => setCredentialId(e.target.value)}>
+      <label>อุปกรณ์<select value={selectedCredentialId} onChange={(e) => setCredentialId(e.target.value)}>
         <option value="">สร้างกุญแจใหม่ในเบราว์เซอร์นี้</option>
         {credentials.map((c) => <option key={c.id} value={c.id}>{c.label} · {c.id.slice(0, 8)}</option>)}
       </select></label>
+      {!selectedCredential && (
+        <label>ชื่อของคุณ<input required maxLength={160} value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" placeholder="น้องหมีเรียกคุณว่าอะไรดี?" /></label>
+      )}
       <fieldset className="scope-options"><legend>สิทธิ์ที่ต้องการ</legend>{client?.allowedScopes.map((scope) => <label key={scope}>
         <input type="checkbox" aria-label={scope} checked={scopes.includes(scope)} onChange={(e) => setScopes((s) => e.target.checked ? [...s, scope] : s.filter((v) => v !== scope))} /><span title={scope}>{permissionLabel(scope)}</span>
       </label>)}</fieldset>
-      <button className="button primary" disabled={busy || !client || !resource || !scopes.length}><span aria-hidden="true">♡</span> ส่งคำขอเข้าใช้งาน <span aria-hidden="true">↗</span></button>
+      <button className="button primary" disabled={busy || !client || !resource || !scopes.length}><span aria-hidden="true">♡</span> {selectedCredential ? "เข้าสู่ระบบด้วยอุปกรณ์นี้" : "ส่งคำขอเข้าใช้งาน"} <span aria-hidden="true">↗</span></button>
     </form>}
   </section><aside className="hug-note">
     <div className="note-spark" aria-hidden="true">✦</div>
