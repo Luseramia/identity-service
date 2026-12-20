@@ -1,5 +1,7 @@
+const configuredApiUrl = import.meta.env.VITE_IDENTITY_API_URL?.trim();
+
 export const apiBaseUrl = (
-  import.meta.env.VITE_IDENTITY_API_URL || "http://localhost:3001"
+  configuredApiUrl || (import.meta.env.PROD ? "" : "http://localhost:3001")
 ).replace(/\/$/, "");
 
 export class ApiError extends Error {

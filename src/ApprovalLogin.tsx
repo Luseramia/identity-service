@@ -3,6 +3,7 @@ import { api, ApiError, post } from "./lib/api";
 import { createDeviceCredential, saveCredential, signMessage, type DeviceCredential } from "./lib/credentials";
 import bearUrl from "./assets/pink-bear.svg";
 import { permissionLabel } from "./lib/permission-labels";
+import type { OAuthHandoff } from "./lib/oauth-handoff";
 
 export type ClientOption = { id: string; name: string; allowedScopes: string[]; allowedResources: string[] };
 export type ApprovedTokens = { access_token: string; refresh_token?: string; id_token?: string; token_type: string; expires_in: number; scope: string; user_id: string; expires_at: string };
@@ -10,13 +11,14 @@ type Pending = { requestId: string; credentialId: string; pollMessage: string; e
 const pendingKey = "identity-console:login-approval";
 const errorText = (e: unknown) => e instanceof Error ? e.message : "ไม่สามารถดำเนินการได้";
 
-export default function ApprovalLogin({ credentials, onKeysChanged, onApproved }: {
-  credentials: DeviceCredential[]; onKeysChanged: () => Promise<void>; onApproved: (tokens: ApprovedTokens) => void;
+export default function ApprovalLogin({ credentials, handoff, onKeysChanged, onApproved }: {
+  credentials: DeviceCredential[]; handoff?: OAuthHandoff | null; onKeysChanged: () => Promise<void>; onApproved: (tokens: ApprovedTokens) => void;
 }) {
+  const requestedScopes = handoff?.scope ? handoff.scope.split(/\s+/).filter(Boolean) : null;
   const [clients, setClients] = useState<ClientOption[]>([]);
-  const [clientId, setClientId] = useState<string>(import.meta.env.VITE_OAUTH_CLIENT_ID || "x-webapp");
-  const [resource, setResource] = useState<string>(import.meta.env.VITE_OAUTH_RESOURCE || "urn:bun-sso:business-api");
-  const [scopes, setScopes] = useState<string[]>(["openid", "profile", "finance:read"]);
+  const [clientId, setClientId] = useState<string>(handoff?.clientId || import.meta.env.VITE_OAUTH_CLIENT_ID || "x-webapp");
+  const [resource, setResource] = useState<string>(handoff?.resource || import.meta.env.VITE_OAUTH_RESOURCE || "urn:bun-sso:business-api");
+  const [scopes, setScopes] = useState<string[]>(requestedScopes?.length ? requestedScopes : ["openid", "profile", "finance:read"]);
   const [name, setName] = useState("");
   const [credentialId, setCredentialId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -31,14 +33,24 @@ export default function ApprovalLogin({ credentials, onKeysChanged, onApproved }
   useEffect(() => {
     void api<ClientOption[]>("/auth/clients").then((items) => {
       setClients(items);
-      const chosen = items.find((c) => c.id === clientId) ?? items[0];
+      const preferredClientId = handoff?.clientId || clientId;
+      const chosen = items.find((c) => c.id === preferredClientId) ?? items[0];
       if (chosen) {
         setClientId(chosen.id);
-        setResource((r) => chosen.allowedResources.includes(r) ? r : chosen.allowedResources[0] || "");
-        setScopes((values) => values.filter((s) => chosen.allowedScopes.includes(s)));
+        setResource((r) => {
+          const preferredResource = handoff?.resource || r;
+          return chosen.allowedResources.includes(preferredResource)
+            ? preferredResource
+            : chosen.allowedResources[0] || "";
+        });
+        setScopes((values) => {
+          const preferred = handoff?.scope ? handoff.scope.split(/\s+/).filter(Boolean) : values;
+          const allowed = preferred.filter((s) => chosen.allowedScopes.includes(s));
+          return allowed.length ? allowed : chosen.allowedScopes.filter((s) => s === "openid");
+        });
       }
     }).catch((e) => setMessage(errorText(e)));
-  }, []);
+  }, [handoff]);
 
   useEffect(() => {
     if (!pending) return;
@@ -101,7 +113,7 @@ export default function ApprovalLogin({ credentials, onKeysChanged, onApproved }
 
   return <div className="request-layout"><section className="panel form-panel request-panel">
     <p className="panel-kicker"><span aria-hidden="true">♡</span> YOUR INVITATION STARTS HERE</p>
-    <h2>ส่งชื่อเพื่อขอเข้าใช้งาน</h2>
+    <h2>{handoff && client ? `เข้าสู่ระบบ ${client.name}` : "ส่งชื่อเพื่อขอเข้าใช้งาน"}</h2>
     <p className="subtle">บอกชื่อและเลือกสิทธิ์ที่ต้องการ ผู้ดูแลจะตรวจสอบคำขอก่อนอนุญาตให้เข้าใช้</p>
     <div className="login-steps" aria-label="ขั้นตอนเข้าใช้งาน"><span className={!pending ? "current" : ""}><b>01</b> บอกชื่อ</span><i aria-hidden="true">· · ·</i><span className={pending ? "current" : ""}><b>02</b> รออนุมัติ</span><i aria-hidden="true">· · ·</i><span><b>03</b> พร้อมแล้ว!</span></div>
     {message && <p className="callback-card" role="status">{message}</p>}

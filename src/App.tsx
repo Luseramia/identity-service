@@ -1,6 +1,5 @@
-import { FormEvent, useEffect, useMemo, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import ApprovalLogin from "./ApprovalLogin";
-import AdminConsole from "./AdminConsole";
 import BearMagic from "./components/BearMagic";
 import LivingBear from "./components/LivingBear";
 import HugCelebration from "./components/HugCelebration";
@@ -10,7 +9,6 @@ import {
   api,
   apiBaseUrl,
   ApiError,
-  type Challenge,
   type DeviceGrant,
   type EnrollmentStart,
   type ServiceStatus,
@@ -19,14 +17,19 @@ import {
 } from "./lib/api";
 import {
   createDeviceCredential,
-  deleteCredential,
   listCredentials,
   saveCredential,
   signMessage,
   type DeviceCredential,
 } from "./lib/credentials";
+import {
+  buildAuthorizeRedirectUrl,
+  clearOAuthHandoff,
+  readOAuthHandoff,
+  type OAuthHandoff,
+} from "./lib/oauth-handoff";
 
-type View = "request" | "admin" | "sign-in" | "enroll" | "device" | "oauth";
+type View = "request" | "enroll" | "device" | "oauth";
 type Notice = { tone: "success" | "error" | "info"; message: string } | null;
 
 const oauthDefaults = {
@@ -90,13 +93,11 @@ export default function App() {
   const [universe, setUniverse] = useState(effectsEnabled ? 1 : 0);
   const [cosmic, setCosmic] = useState(effectsEnabled);
   const [view, setView] = useState<View>(window.location.pathname === "/oauth/callback" ? "oauth" : "request");
+  const [handoff, setHandoff] = useState<OAuthHandoff | null>(() => readOAuthHandoff());
   const [credentials, setCredentials] = useState<DeviceCredential[]>([]);
-  const [selectedCredentialId, setSelectedCredentialId] = useState("");
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<Notice>(null);
   const [sessionExpiry, setSessionExpiry] = useState<string>();
-  const [isApprover, setIsApprover] = useState(false);
-  const [currentUserId, setCurrentUserId] = useState("");
   const [status, setStatus] = useState<ServiceStatus>();
   const [enrollmentToken, setEnrollmentToken] = useState("");
   const [deviceLabel, setDeviceLabel] = useState("");
@@ -111,24 +112,14 @@ export default function App() {
     ? new URLSearchParams(window.location.search).get("error")
     : null;
 
-  const selectedCredential = useMemo(
-    () => credentials.find((credential) => credential.id === selectedCredentialId),
-    [credentials, selectedCredentialId],
-  );
-
   async function refreshCredentials() {
     const items = await listCredentials();
     setCredentials(items);
-    setSelectedCredentialId((current) =>
-      current && items.some((item) => item.id === current) ? current : (items[0]?.id || ""),
-    );
   }
 
   async function refreshSession() {
-    const session = await api<{ authenticated: boolean; approver?: boolean; expires_at?: string; user?: { id: string } }>("/auth/session");
+    const session = await api<{ authenticated: boolean; expires_at?: string }>("/auth/session");
     setSessionExpiry(session.expires_at);
-    setIsApprover(session.approver ?? false);
-    setCurrentUserId(session.user?.id ?? "");
   }
 
   useEffect(() => {
@@ -165,33 +156,6 @@ export default function App() {
     setCelebration((n) => n + 1);
   }
 
-  async function signIn(event: FormEvent) {
-    event.preventDefault();
-    if (!selectedCredential) {
-      setNotice({ tone: "error", message: "เลือกอุปกรณ์ที่ลงทะเบียนไว้ก่อน" });
-      return;
-    }
-    setBusy(true);
-    setNotice({ tone: "info", message: "กำลังยืนยันลายเซ็นของอุปกรณ์…" });
-    try {
-      const challenge = await post<Challenge>("/auth/challenges", {
-        credential_id: selectedCredential.id,
-      });
-      const signature = await signMessage(selectedCredential, challenge.message);
-      const session = await post<{ authenticated: true; expires_at: string }>("/auth/sessions", {
-        challenge_id: challenge.challengeId,
-        signature,
-      });
-      setSessionExpiry(session.expires_at);
-      await refreshSession();
-      setNotice({ tone: "success", message: "เข้าสู่ระบบสำเร็จ — session ถูกเก็บไว้ในคุกกี้ที่ป้องกันการเข้าถึงจาก JavaScript" });
-    } catch (error) {
-      setNotice({ tone: "error", message: readableError(error) });
-    } finally {
-      setBusy(false);
-    }
-  }
-
   async function enroll(event: FormEvent) {
     event.preventDefault();
     if (!enrollmentToken.trim()) {
@@ -217,7 +181,7 @@ export default function App() {
       await refreshCredentials();
       setEnrollmentToken("");
       setDeviceLabel("");
-      setView("sign-in");
+      setView("request");
       setNotice({ tone: "success", message: `ลงทะเบียน “${credential.label}” สำเร็จแล้ว — กุญแจส่วนตัวจะอยู่เฉพาะในเบราว์เซอร์นี้` });
     } catch (error) {
       setNotice({ tone: "error", message: readableError(error) });
@@ -332,8 +296,6 @@ export default function App() {
     setBusy(true);
     try {
       await remove<{ success: true }>("/auth/session");
-      setIsApprover(false);
-      setCurrentUserId("");
       setTokens(undefined);
       setView("request");
       setSessionExpiry(undefined);
@@ -345,17 +307,8 @@ export default function App() {
     }
   }
 
-  async function forgetCredential(id: string) {
-    if (!window.confirm("ลบกุญแจเฉพาะออกจากเบราว์เซอร์นี้ใช่หรือไม่? การดำเนินการนี้ไม่เพิกถอนอุปกรณ์จากเซิร์ฟเวอร์")) return;
-    await deleteCredential(id);
-    await refreshCredentials();
-    setNotice({ tone: "info", message: "ลบกุญแจออกจากอุปกรณ์นี้แล้ว" });
-  }
-
   const nav: { id: View; label: string }[] = [
     { id: "request", label: "ขอเข้าใช้งาน" },
-    ...(isApprover ? [{ id: "admin" as const, label: "คิวอนุมัติและสิทธิ์" }] : []),
-    { id: "sign-in", label: "เข้าสู่ระบบผู้ดูแล" },
     { id: "enroll", label: "ลงทะเบียนอุปกรณ์" },
     { id: "device", label: "อนุมัติอุปกรณ์" },
     { id: "oauth", label: "ทดสอบ OAuth" },
@@ -419,46 +372,23 @@ export default function App() {
         {notice && <div className={`notice ${notice.tone}`} role="status">{notice.message}</div>}
 
         <div hidden={view !== "request"}>
-          <ApprovalLogin credentials={credentials} onKeysChanged={refreshCredentials} onApproved={(result) => {
+          <ApprovalLogin credentials={credentials} handoff={handoff} onKeysChanged={refreshCredentials} onApproved={(result) => {
             setTokens(result); setSessionExpiry(result.expires_at); void refreshSession();
             celebrate();
+            if (handoff) {
+              const redirectUrl = buildAuthorizeRedirectUrl(apiBaseUrl, handoff, result.scope);
+              clearOAuthHandoff();
+              setHandoff(null);
+              setNotice({ tone: "success", message: "ได้รับอนุมัติแล้ว กำลังพากลับไปยังแอปพลิเคชัน…" });
+              window.setTimeout(() => {
+                window.location.assign(redirectUrl);
+              }, 500);
+              return;
+            }
             setNotice({ tone: "success", message: `ได้รับอนุมัติแล้ว · สิทธิ์: ${result.scope}` });
           }} />
-          {tokens && <div className="notice success" role="status">เข้าสู่ระบบแล้ว · สิทธิ์ {tokens.scope} · access token มีอายุ {tokens.expires_in} วินาที</div>}
+          {tokens && !handoff && <div className="notice success" role="status">เข้าสู่ระบบแล้ว · สิทธิ์ {tokens.scope} · access token มีอายุ {tokens.expires_in} วินาที</div>}
         </div>
-        {view === "admin" && isApprover && <AdminConsole currentUserId={currentUserId} onApprove={celebrate} />}
-
-        {view === "sign-in" && (
-          <div className="content-grid">
-            <section className="panel primary-panel">
-              <p className="panel-kicker">01 / DEVICE SIGNATURE</p>
-              <h2>เข้าสู่ระบบ</h2>
-              <p className="subtle">เลือกกุญแจที่ลงทะเบียนไว้ ระบบจะส่ง challenge แล้วให้เบราว์เซอร์เซ็นข้อความก่อนสร้าง session</p>
-              <form onSubmit={signIn} className="form-stack">
-                <label>อุปกรณ์
-                  <select value={selectedCredentialId} onChange={(event) => setSelectedCredentialId(event.target.value)} disabled={busy || credentials.length === 0}>
-                    {credentials.length === 0 ? <option value="">ยังไม่มีกุญแจในเบราว์เซอร์นี้</option> : credentials.map((credential) => <option value={credential.id} key={credential.id}>{credential.label} · {credential.id.slice(0, 8)}</option>)}
-                  </select>
-                </label>
-                <button className="button primary" disabled={busy || !selectedCredential}>ยืนยันด้วยอุปกรณ์ <span>→</span></button>
-              </form>
-              {!credentials.length && <p className="hint">เริ่มต้นด้วย <button className="text-button" onClick={() => setView("enroll")}>ลงทะเบียนอุปกรณ์</button> โดยใช้ enrollment token จากผู้ดูแล</p>}
-            </section>
-            <aside className="panel key-panel">
-              <p className="panel-kicker">LOCAL KEYRING</p>
-              <h3>กุญแจในเบราว์เซอร์นี้</h3>
-              <div className="credential-list">
-                {credentials.length ? credentials.map((credential) => (
-                  <div className="credential" key={credential.id}>
-                    <div><b>{credential.label}</b><small>{credential.id}</small></div>
-                    <button className="icon-button" aria-label={`Forget ${credential.label}`} onClick={() => void forgetCredential(credential.id)}>×</button>
-                  </div>
-                )) : <p className="empty">ยังไม่มี key ที่เก็บไว้</p>}
-              </div>
-              <p className="security-note">Private key ถูกเก็บใน IndexedDB ของ origin นี้ และไม่ถูกส่งออกไปยัง API</p>
-            </aside>
-          </div>
-        )}
 
         {view === "enroll" && (
           <section className="panel form-panel">
